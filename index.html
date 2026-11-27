@@ -3493,6 +3493,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Buscar sus datos
 let invitadoActual = null;
+let confirmacionPendiente = null;
 function recibirInvitado(datos) {
     if (!datos || !datos.ok) {
         console.error("No se pudo consultar la invitación.");
@@ -3510,7 +3511,11 @@ function recibirInvitado(datos) {
     mostrarDatosInvitado();
     mostrarDatosConfirmacion();
     actualizarOpcionesAsistencia();
-    consultarConfirmacionAlAbrir();
+    if (confirmacionPendiente !== null) {
+    const datosConfirmacion = confirmacionPendiente;
+    confirmacionPendiente = null;
+    recibirConfirmacionExistente(datosConfirmacion);
+    }
 }
 
 // AVISO DE FECHA LIMITE DE CONFIRMACION
@@ -3577,6 +3582,10 @@ function mostrarAvisoConfirmacion() {
 // FIN DEL AVISO DE CONFIRMACION
 
 function recibirConfirmacionExistente(datos) {
+        if (!invitadoActual) {
+        confirmacionPendiente = datos;
+        return;
+    }
     if (!datos || !datos.ok) {
         return;
     }
@@ -3602,7 +3611,7 @@ function recibirConfirmacionExistente(datos) {
 
 
 function consultarConfirmacionAlAbrir() {
-    if (!tokenInvitado || !invitadoActual) return;
+    if (!tokenInvitado) return;
 
     const script = document.createElement("script");
     const url = new URL(URL_CONFIRMACIONES);
@@ -3746,7 +3755,11 @@ function consultarInvitado() {
 
     document.body.appendChild(script);
 }
-document.addEventListener("DOMContentLoaded", consultarInvitado);
+
+document.addEventListener("DOMContentLoaded", function () {
+    consultarInvitado();
+    consultarConfirmacionAlAbrir();
+});
 
 const fechaBoda = new Date("2026-12-26T17:00:00-06:00").getTime();  
 
