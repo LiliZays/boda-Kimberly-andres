@@ -2561,6 +2561,136 @@
     }
 }
 
+/* AVISO DE FECHA LIMITE DE CONFIRMACION */
+
+#aviso-confirmacion {
+    width: min(90vw, 400px);
+    max-height: 90vh;
+    max-height: 90dvh;
+    box-sizing: border-box;
+    padding: 0;
+    margin: auto;
+    border: 1px solid #c0c5ce;
+    border-radius: 24px;
+    background: #fcfbf8;
+    color: #243650;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+    overflow-y: auto;
+}
+
+#aviso-confirmacion::backdrop {
+    background: rgba(20,30,48,0.55);
+    backdrop-filter: blur(5px);
+}
+
+#aviso-confirmacion[open] {
+    animation: entradaAviso 0.5s ease;
+}
+
+.aviso-contenido {
+    padding: 26px 24px;
+    text-align: center;
+}
+
+.aviso-anillos {
+    width: 85px;
+    height: auto;
+    margin-bottom: 12px;
+}
+
+#aviso-titulo {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: normal;
+    color: #243650;
+    margin: 0 0 15px;
+}
+
+#aviso-introduccion,
+#aviso-recordatorio {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #626b79;
+    margin: 12px 0;
+}
+
+.aviso-fecha {
+    border-top: 1px solid #c0c5ce;
+    border-bottom: 1px solid #c0c5ce;
+    padding: 16px 0;
+    margin: 20px 0;
+}
+
+#aviso-etiqueta {
+    font-size: 13px;
+    margin: 0;
+}
+
+.aviso-dia {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 64px;
+    line-height: 1.2;
+    color: #243650;
+}
+
+#aviso-mes {
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin: 0;
+}
+
+#aviso-confirmar {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: #243650;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#aviso-cerrar {
+    display: block;
+    margin: 12px auto;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    color: #626b79;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.aviso-firma {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 21px;
+    color: #243650;
+    margin: 15px 0 0;
+}
+
+@keyframes entradaAviso {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #aviso-confirmacion[open] {
+        animation: none;
+    }
+}
+
+/* FIN DEL DISEÑO DEL AVISO */
+
 </style>
 
 </head>
@@ -3383,8 +3513,80 @@ function recibirInvitado(datos) {
     consultarConfirmacionAlAbrir();
 }
 
+// AVISO DE FECHA LIMITE DE CONFIRMACION
+
+function mostrarAvisoConfirmacion() {
+    const fechaLimite = new Date(
+        "2026-12-02T00:00:00-06:00"
+    ).getTime();
+
+    if (Date.now() >= fechaLimite) return;
+
+    const aviso = document.getElementById(
+        "aviso-confirmacion"
+    );
+
+    if (!aviso || aviso.open) return;
+
+    const botonCerrar = document.getElementById(
+        "aviso-cerrar"
+    );
+
+    const botonConfirmar = document.getElementById(
+        "aviso-confirmar"
+    );
+
+    botonCerrar.onclick = function () {
+        aviso.close();
+    };
+
+    botonConfirmar.onclick = function () {
+    aviso.close();
+
+    const sobre = document.getElementById(
+        "pantalla-bienvenida"
+    );
+
+    function irAConfirmacion() {
+        document.getElementById(
+            "confirmacion"
+        ).scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    if (sobre.style.visibility !== "hidden") {
+        document.getElementById(
+            "abrir-invitacion"
+        ).click();
+
+        setTimeout(() => {
+            if (sobre.style.visibility === "hidden") {
+                irAConfirmacion();
+            }
+        }, 2800);
+    } else {
+        irAConfirmacion();
+    }
+};
+
+    aviso.showModal();
+}
+
+// FIN DEL AVISO DE CONFIRMACION
+
 function recibirConfirmacionExistente(datos) {
-    if (!datos || !datos.ok || !datos.registrada) {
+    if (!datos || !datos.ok) {
+        return;
+    }
+
+    if (datos.registrada === false) {
+        mostrarAvisoConfirmacion();
+        return;
+    }
+
+    if (!datos.registrada) {
         return;
     }
 
@@ -4228,6 +4430,55 @@ function actualizarBotonMusica() {
 </script>
 
 
+<!-- AVISO DE FECHA LIMITE DE CONFIRMACION -->
+<dialog id="aviso-confirmacion">
+    <div class="aviso-contenido">
+
+        <img src="Imagenes/anillos-boda.png"
+             class="aviso-anillos"
+             alt="">
+
+        <h2 id="aviso-titulo">
+            ¡Cada vez falta menos!
+        </h2>
+
+        <p id="aviso-introduccion">
+            Estamos preparando cada detalle para
+            compartir contigo nuestro gran día.
+        </p>
+
+        <div class="aviso-fecha">
+            <p id="aviso-etiqueta">
+                Fecha límite de confirmación
+            </p>
+
+            <span class="aviso-dia">01</span>
+
+            <p id="aviso-mes">
+                DICIEMBRE · 2026
+            </p>
+        </div>
+
+        <p id="aviso-recordatorio">
+            Por favor, confirma tu asistencia
+            antes de que finalice este día.
+        </p>
+
+        <button type="button" id="aviso-confirmar">
+            Confirmar mi asistencia
+        </button>
+
+        <button type="button" id="aviso-cerrar">
+            Cerrar aviso
+        </button>
+
+        <p class="aviso-firma">
+            Kimberly &amp; Andrés
+        </p>
+
+    </div>
+</dialog>
+<!-- FIN DEL AVISO DE CONFIRMACION -->
 
 </body>
 </html>
