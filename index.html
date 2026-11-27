@@ -2691,6 +2691,34 @@
 
 /* FIN DEL DISEÑO DEL AVISO */
 
+/* MENSAJE DE CONFIRMACIONES FINALIZADAS */
+
+#mensaje-confirmaciones-cerradas {
+    max-width: 480px;
+    margin: 25px auto;
+    padding: 25px 20px;
+    background: #faf9f6;
+    border: 1px solid #c0c5cc;
+    border-radius: 15px;
+    color: #192d49;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(25, 45, 73, 0.08);
+}
+
+#mensaje-confirmaciones-cerradas h3 {
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 20px;
+}
+
+#mensaje-confirmaciones-cerradas p {
+    font-size: 16px;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+/* FIN DEL MENSAJE DE CONFIRMACIONES FINALIZADAS */
+
 </style>
 
 </head>
@@ -3591,9 +3619,31 @@ function recibirConfirmacionExistente(datos) {
     }
 
     if (datos.registrada === false) {
-        mostrarAvisoConfirmacion();
+
+    if (datos.formularioHabilitado !== true) {
+
+        document.getElementById("texto-confirmacion").style.display = "none";
+        document.getElementById("pregunta-asistentes").style.display = "none";
+        document.getElementById("cantidad-asistentes").style.display = "none";
+        document.getElementById("boton-confirmar").style.display = "none";
+
+        document.getElementById("cantidad-asistentes").disabled = true;
+        document.getElementById("boton-confirmar").disabled = true;
+
+        document.getElementById("mensaje-confirmaciones-cerradas").style.display = "block";
+
         return;
     }
+
+document.getElementById("cantidad-asistentes").disabled = false;
+document.getElementById("boton-confirmar").disabled = false;
+
+mostrarAvisoConfirmacion();
+return; 
+
+    mostrarAvisoConfirmacion();
+    return;
+}
 
     if (!datos.registrada) {
         return;
@@ -4117,13 +4167,32 @@ botonAbrir.addEventListener('click', () => {
             ¿Cuántas personas asistirán?
         </label>
 
-        <select id="cantidad-asistentes">
+        <select id="cantidad-asistentes" disabled>
             <option value="">Selecciona una opción</option>
         </select>
 
-        <button type="button" id="boton-confirmar">
+        <button type="button" id="boton-confirmar" disabled>
             Confirmar asistencia
         </button>
+
+<div id="mensaje-confirmaciones-cerradas" style="display: none;">
+    <h3>Confirmaciones finalizadas</h3>
+
+    <p>
+        El periodo para confirmar asistencia ha concluido.
+    </p>
+
+    <p>
+        Agradecemos profundamente su comprensión y el cariño
+        que nos han brindado en esta etapa tan especial
+        de nuestras vidas.
+    </p>
+
+    <p>
+        Con cariño,<br>
+        Kimberly &amp; Andrés.
+    </p>
+</div>
 
 <p id="mensaje-agradecimiento" style="display: none">
     ¡Muchas gracias por tu respuesta!
@@ -4138,7 +4207,7 @@ botonAbrir.addEventListener('click', () => {
     class="boton-pase-digital"
     style="display: none;"
 >
-    ♡ Ver mi pase de acceso
+    Ver mi pase de acceso
 </button>
     </div>
 
