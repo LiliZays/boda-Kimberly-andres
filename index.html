@@ -3657,6 +3657,32 @@ return;
 
     document.getElementById("boton-confirmar").disabled = true;
     document.getElementById("cantidad-asistentes").disabled = true;
+    const cantidadConfirmada = Number(datos.pasesConfirmados);
+
+document.getElementById("texto-confirmacion").style.display = "none";
+document.getElementById("pregunta-asistentes").style.display = "none";
+document.getElementById("cantidad-asistentes").style.display = "none";
+document.getElementById("boton-confirmar").style.display = "none";
+
+const resumenPases = document.createElement("p");
+resumenPases.id = "resumen-pases-confirmados";
+resumenPases.style.cssText = "font-size: 1.4rem; color: #233952; text-align: center; font-weight: 600; margin: 25px 0;";
+
+resumenPases.textContent = idiomaInvitacion === "de"
+  ? (cantidadConfirmada === 0
+    ? "Ich kann leider nicht teilnehmen"
+    : cantidadConfirmada === 1
+      ? "1 bestätigter Platz"
+      : `${cantidadConfirmada} bestätigte Plätze`)
+  : (cantidadConfirmada === 0
+    ? "No podré asistir"
+    : cantidadConfirmada === 1
+      ? "1 pase confirmado"
+      : `${cantidadConfirmada} pases confirmados`);
+
+if (!document.getElementById("resumen-pases-confirmados")) {
+  document.getElementById("mensaje-agradecimiento").before(resumenPases);
+}
 }
 
 
